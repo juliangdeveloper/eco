@@ -9,6 +9,7 @@ import { speak } from "./speech.js";
 import { speakOn } from "./capabilities.js";
 import { interceptMagic } from "./magic.js";
 import { requestHelp } from "./help.js";
+import { hasProviderKey } from "./provider.js";
 
 const RESULT_PREVIEW_CHARS = 1600;
 const messageId = () => "m-" + crypto.randomUUID();
@@ -76,7 +77,7 @@ export function createChat({ getPyodide, persist, statsSave, incrementMessages, 
     const magic = await interceptMagic(content, Boolean(options.voice));
     if (magic?.handled) return magic.result;
     if (!getPyodide()) return;
-    if (!localStorage.getItem("eco.openrouterKey")) { byId("settings").showModal(); return; }
+    if (!hasProviderKey()) { byId("settings").showModal(); return; }
     const session = getSession();
     const message = { id: messageId(), role: "user", content, ...(options.voice ? { voice: true } : {}), ...(session.replyDraft ? { replyTo: session.replyDraft } : {}) };
     session.replyDraft = null;
@@ -140,7 +141,7 @@ export function createChat({ getPyodide, persist, statsSave, incrementMessages, 
   }
 
   async function drain() {
-    if (isWiping() || reloadPending() || sending || !getPyodide() || !pending.length || !localStorage.getItem("eco.openrouterKey")) return;
+    if (isWiping() || reloadPending() || sending || !getPyodide() || !pending.length || !hasProviderKey()) return;
     const item = pending.shift();
     setSending(true);
     try { await run(item); }

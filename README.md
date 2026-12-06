@@ -2,13 +2,13 @@
 
 An AI agent that lives in your browser: it talks with you, builds its own tools and remembers what matters.
 
-[App](https://juliangdeveloper.github.io/eco/) · Version 0.29.1
+[App](https://juliangdeveloper.github.io/eco/) · Version 0.30.0
 
-<img src="assets/screenshot.png?v=0.29.1" alt="Eco home screen on a phone" width="320">
+<img src="assets/screenshot.png?v=0.30.0" alt="Eco settings with Grok selected as the provider" width="320">
 
 ## Get started
 
-Open Eco, connect a model provider in **Settings** (OpenRouter for now) and ask for what you need. If you ask it to connect to a service, Eco figures out how and asks for the key in a card. Your keys are stored encrypted in the browser and the model never sees them.
+Open Eco, choose a model provider in **Settings** (OpenRouter or Grok from xAI), paste its key and ask for what you need. If you ask it to connect to a service, Eco figures out how and asks for the key in a card. Your keys are stored encrypted in the browser and the model never sees them.
 
 Your conversations, tools and routines stay on your device. Routines only run while Eco is open.
 

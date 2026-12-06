@@ -1,6 +1,7 @@
 import { featureDefinitions, featureValue } from "./environment.js";
 import { isWiping, memoryConfigured, reportMemoryConnection, securityState, setMemoryHealth } from "./security.js";
-import { APP_VERSION, DEFAULT_MODEL } from "./config.js";
+import { APP_VERSION } from "./config.js";
+import { providerModel } from "./provider.js";
 import { ecoName, nameHandle } from "./identity.js";
 import { isMentionRecord, selectMentionWake } from "./mentions.js";
 import { json, setting } from "./storage.js";
@@ -504,7 +505,7 @@ export async function devicePublicIp() {
 function agentIdentity() {
   return {
     name: ecoName(),
-    model: setting("model") || DEFAULT_MODEL,
+    model: providerModel(),
     version: APP_VERSION,
     peripherals: featureDefinitions().filter(entry => CAPABILITY_LABELS[entry.name] && featureValue(entry.path)).map(entry => CAPABILITY_LABELS[entry.name]).join(", ") || "No exposed peripherals"
   };

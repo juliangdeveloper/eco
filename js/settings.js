@@ -1,6 +1,6 @@
 import { bindStepLimits } from "./step-limits.js";
 import { applyWipeLimits, configureSecurity, eraseWithWord, isWiping, securityState, WIPE_LIMITS, wipeLimits } from "./security.js";
-import { DEFAULT_MODEL } from "./config.js";
+import { PROVIDERS, XAI_MODELS, hasProviderKey, provider, providerId } from "./provider.js";
 import { setting } from "./storage.js";
 import { byId } from "./ui.js";
 import { connectorStatus, deleteConnector, getConnector, listConnectors, openOAuthWindow, startOAuth } from "./connectors.js";
@@ -12,7 +12,6 @@ import { listDeviceTools } from "./device-tools.js";
 import { memoryOverview } from "./passive-skills.js";
 import { ecoName, NAME_MAX, NAME_MIN, setEcoName } from "./identity.js";
 
-const TEXT_SETTINGS = ["openrouterKey", "model"];
 const EMPTY_ROUTINES = "Ask Eco to check something every so often and it will show up here.";
 const SECONDS_PER_MINUTE = 60;
 const EMPTY_CONNECTORS = "Ask Eco to connect to a service and it will show up here.";
@@ -20,14 +19,7 @@ const EMPTY_CONNECTORS = "Ask Eco to connect to a service and it will show up he
 export function bindSettings() {
   bindStepLimits(byId);
   bindName();
-  for (const id of TEXT_SETTINGS) {
-    const field = byId(id);
-    field.value = setting(id) || (id === "model" ? DEFAULT_MODEL : "");
-    field.oninput = () => {
-      setting(id, field.value);
-      updateNotice();
-    };
-  }
+  bindProvider();
   byId("settingsButton").onclick = async () => {
     byId("ecoName").value = ecoName();
     await Promise.all([renderConnectors(), renderRoutines(), renderMemories(), renderMagic()]);
@@ -371,8 +363,34 @@ export async function renderMagic() {
   if (magicEditing && !rows.some((item) => item.id === magicEditing) && magicEditing) closeMagicForm();
 }
 
+function bindProvider() {
+  const select = byId("provider");
+  const keyField = byId("providerKey");
+  const modelField = byId("providerModel");
+  select.replaceChildren(...Object.entries(PROVIDERS).map(([id, item]) => new Option(item.label, id)));
+  const render = () => {
+    const active = provider();
+    select.value = providerId();
+    byId("providerKeyLabel").textContent = active.keyLabel;
+    keyField.value = setting(active.keySetting);
+    modelField.value = setting(active.modelSetting) || active.defaultModel;
+    byId("providerModels").replaceChildren(...(providerId() === "xai" ? XAI_MODELS : []).map((id) => new Option(id)));
+    updateNotice();
+  };
+  select.onchange = () => {
+    setting("provider", select.value);
+    render();
+  };
+  keyField.oninput = () => {
+    setting(provider().keySetting, keyField.value);
+    updateNotice();
+  };
+  modelField.oninput = () => setting(provider().modelSetting, modelField.value);
+  render();
+}
+
 export function updateNotice() {
-  byId("notice").hidden = Boolean(setting("openrouterKey"));
+  byId("notice").hidden = hasProviderKey();
 }
 
 function renderSecurity() {

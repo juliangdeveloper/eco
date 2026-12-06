@@ -1,6 +1,6 @@
 let wiping = false;
-const CACHE_NAME = "eco-v0.29.1";
-const VERSION_QUERY = "?v=0.29.1";
+const CACHE_NAME = "eco-v0.30.0";
+const VERSION_QUERY = "?v=0.30.0";
 const SHELL_FILES = [
   "./",
   "index.html",

@@ -8,7 +8,8 @@ import { readDeviceDocumentation, listDeviceTools, manageDeviceTool, callDeviceT
 import { timedFetch } from "./network.js";
 import { passiveMemory, memoryCall, configureMemory, databaseMemoryGuide, topicSkill, topicSkills, devicePublicIp } from "./passive-skills.js";
 import { abortJob, jobRecords, jobSignal, jobSnapshot, jobUpdate, resumeJob } from "./subagents.js";
-import { DEFAULT_MODEL, APP_VERSION } from "./config.js";
+import { APP_VERSION } from "./config.js";
+import { providerConfig } from "./provider.js";
 import { requestHelp } from "./help.js";
 import { byId } from "./ui.js";
 import { emitActivity } from "./face-config.js";
@@ -189,8 +190,7 @@ window.ecoBridge = {
   },
   async config() {
     return JSON.stringify({
-      key: setting("openrouterKey"),
-      model: setting("model") || DEFAULT_MODEL,
+      ...providerConfig(),
       version: APP_VERSION,
       ...stepLimits(),
       origin: location.origin

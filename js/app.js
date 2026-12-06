@@ -21,6 +21,7 @@ import { createVoice } from "./voice.js";
 import { clearPendingSpeech, stopSpeaking } from "./speech.js";
 import { APP_ID, APP_VERSION, STATS } from "./config.js";
 import { createChat } from "./chat.js";
+import { hasProviderKey } from "./provider.js";
 import { metaDeclararProyecto, metaUpdate } from "./meta.js";
 import { loadAgent } from "./pyodide.js";
 import { startRenewal } from "./renewal.js";
@@ -257,7 +258,7 @@ async function main() {
     append: (session, message) => chat.append(session, message),
     triggerTurn: chat.trigger,
     toggleFace: async () => { await face.set(!face.active); return face.active; },
-    modelReady: () => Boolean(pyodide && localStorage.getItem("eco.openrouterKey")),
+    modelReady: () => Boolean(pyodide && hasProviderKey()),
     onChange: () => window.dispatchEvent(new Event("eco-magic-change"))
   });
   voice = createVoice({ sendVoice: (text) => window.ecoApp.ready.then(() => chat.send(text, { voice: true })), faceActive: () => face.active });

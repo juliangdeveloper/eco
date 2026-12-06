@@ -10,7 +10,7 @@ export function abortNetwork() {
 
 export async function timedFetch(url, init = {}, timeoutMs) {
   if (isWiping()) throw new Error("Connection cancelled");
-  const isModel = String(url).toLowerCase().includes("openrouter");
+  const isModel = /openrouter|api\.x\.ai/i.test(String(url));
   const ms = typeof timeoutMs === "number" ? timeoutMs : isModel ? MODEL_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
   const controller = new AbortController();
   controllers.add(controller);

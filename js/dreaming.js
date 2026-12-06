@@ -1,4 +1,3 @@
-import { DEFAULT_MODEL } from "./config.js";
 import { DREAMING_TAG } from "./memory-protocol.js";
 import { ecoName } from "./identity.js";
 import { timedFetch } from "./network.js";
@@ -6,8 +5,8 @@ import { dreamingMemory } from "./passive-skills.js";
 import { isSecurityCommand, isWiping } from "./security.js";
 import { all, json, setting } from "./storage.js";
 import { byId } from "./ui.js";
+import { hasProviderKey, providerHeaders, providerKey, providerModel, provider } from "./provider.js";
 
-const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const KEY = "dreaming";
 const STATE_KEY = "dreamingState";
 const HOUR = 3600000;
@@ -173,12 +172,12 @@ function chunks(text) {
 }
 
 async function callModel(system, content) {
-  const key = setting("openrouterKey");
-  if (!key) throw new Error("Add your OpenRouter key in Settings to dream.");
-  const response = await timedFetch(OPENROUTER_URL, {
+  const key = providerKey();
+  if (!key) throw new Error("Add your model key in Settings to dream.");
+  const response = await timedFetch(provider().url, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + key, "HTTP-Referer": location.origin, "X-Title": "Eco" },
-    body: JSON.stringify({ model: setting("model") || DEFAULT_MODEL, messages: [{ role: "system", content: system }, { role: "user", content }] })
+    headers: providerHeaders(key, location.origin, "Eco"),
+    body: JSON.stringify({ model: providerModel(), messages: [{ role: "system", content: system }, { role: "user", content }] })
   });
   let data = null;
   try { data = JSON.parse(await response.text()); } catch {}
@@ -282,7 +281,7 @@ async function dream(reason) {
   const now = Date.now();
   const report = { reason, threads: 0, rows: 0, conversations: 0, shared: "", error: "" };
   try {
-    if (!setting("openrouterKey")) throw new Error("Add your OpenRouter key in Settings to dream.");
+    if (!hasProviderKey()) throw new Error("Add your model key in Settings to dream.");
     const memory = await dreamingMemory().catch(() => null);
     if (sharedEnabled && memory?.adapter) {
       const lease = await acquireLease(memory.adapter, memory.eco);

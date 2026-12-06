@@ -8,7 +8,7 @@ from .compression import compact
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 APP_TITLE = "Eco"
-APP_VERSION = "0.29.1"
+APP_VERSION = "0.30.0"
 DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash-1017"
 CONTEXT_TOKEN_LIMIT = 128000
 LIMIT_PROMPT = (
@@ -81,9 +81,10 @@ async def complete(config, messages, tools):
     headers = {
         "Content-Type": "application/json",
         "Authorization": "Bearer " + config.get("key", ""),
-        "HTTP-Referer": config.get("origin", ""),
-        "X-Title": APP_TITLE,
     }
+    if config.get("provider", "openrouter") == "openrouter":
+        headers["HTTP-Referer"] = config.get("origin", "")
+        headers["X-Title"] = APP_TITLE
     fields = ("role", "content", "name", "tool_calls", "tool_call_id")
     prepared = []
     for message in messages:
@@ -99,7 +100,7 @@ async def complete(config, messages, tools):
     last_error = None
     for attempt in range(2):
         try:
-            response = await ecoBridge.fetch(OPENROUTER_URL, js_value(init))
+            response = await ecoBridge.fetch(config.get("url") or OPENROUTER_URL, js_value(init))
             text = await response.text()
             try:
                 data = json.loads(text)
