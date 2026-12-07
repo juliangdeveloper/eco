@@ -65,6 +65,10 @@ In **Settings › Secure wipe** you choose a word that erases everything Eco sto
 | Local LLM ([#9](https://github.com/juliangdeveloper/eco/issues/9)) | Design |
 | Magic ([#10](https://github.com/juliangdeveloper/eco/issues/10)) | Functional |
 
+## Stack
+
+Vanilla JavaScript PWA with no build step and no npm dependencies. The agent core is Python running in the browser with Pyodide. Models through OpenRouter or Grok (xAI). On-device voice with Transformers.js (Whisper), ONNX Runtime Web, VAD and Piper TTS. Shared memory on Google Drive and Sheets, Supabase or Obsidian.
+
 ## Before using it
 
 Eco is experimental: it acts without asking for confirmation and has not had a security audit. Use it with accounts and data you are willing to risk.
