@@ -8,6 +8,9 @@ export const PROVIDERS = {
 
 export const XAI_MODELS = ["grok-4.7", "grok-4.6", "grok-4.5", "grok-4.3", "grok-4.20-0309-reasoning", "grok-4.20-0309-non-reasoning"];
 
+export const REASONING_EFFORTS = ["xhigh", "max", "high", "medium", "low", "minimal"];
+export const DEFAULT_REASONING = "xhigh";
+
 export function providerId() {
   const stored = setting("provider");
   return PROVIDERS[stored] ? stored : "openrouter";
@@ -26,6 +29,11 @@ export function providerModel() {
   return setting(active.modelSetting) || active.defaultModel;
 }
 
+export function providerReasoning() {
+  const stored = setting("reasoningEffort");
+  return REASONING_EFFORTS.includes(stored) ? stored : DEFAULT_REASONING;
+}
+
 export function providerHeaders(key, origin, title) {
   const headers = { "Content-Type": "application/json", Authorization: "Bearer " + key };
   if (providerId() === "openrouter") {
@@ -36,7 +44,7 @@ export function providerHeaders(key, origin, title) {
 }
 
 export function providerConfig() {
-  return { key: providerKey(), model: providerModel(), url: provider().url, provider: providerId() };
+  return { key: providerKey(), model: providerModel(), url: provider().url, provider: providerId(), reasoning: providerReasoning() };
 }
 
 export function hasProviderKey() {

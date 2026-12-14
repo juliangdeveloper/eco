@@ -8,7 +8,7 @@ from .compression import compact
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 APP_TITLE = "Eco"
-APP_VERSION = "0.30.0"
+APP_VERSION = "0.31.0"
 DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash-1017"
 CONTEXT_TOKEN_LIMIT = 128000
 LIMIT_PROMPT = (
@@ -96,6 +96,8 @@ async def complete(config, messages, tools):
     payload = {"model": config.get("model") or DEFAULT_MODEL, "messages": prepared}
     if tools:
         payload["tools"] = tools
+    if config.get("provider", "openrouter") == "openrouter" and config.get("reasoning"):
+        payload["reasoning"] = {"effort": config["reasoning"]}
     init = {"method": "POST", "headers": headers, "body": json.dumps(payload, ensure_ascii=False)}
     last_error = None
     for attempt in range(2):

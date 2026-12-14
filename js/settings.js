@@ -1,6 +1,6 @@
 import { bindStepLimits } from "./step-limits.js";
 import { applyWipeLimits, configureSecurity, eraseWithWord, isWiping, securityState, WIPE_LIMITS, wipeLimits } from "./security.js";
-import { PROVIDERS, XAI_MODELS, hasProviderKey, provider, providerId } from "./provider.js";
+import { PROVIDERS, REASONING_EFFORTS, XAI_MODELS, hasProviderKey, provider, providerId, providerReasoning } from "./provider.js";
 import { setting } from "./storage.js";
 import { byId } from "./ui.js";
 import { connectorStatus, deleteConnector, getConnector, listConnectors, openOAuthWindow, startOAuth } from "./connectors.js";
@@ -367,6 +367,8 @@ function bindProvider() {
   const select = byId("provider");
   const keyField = byId("providerKey");
   const modelField = byId("providerModel");
+  const reasoningField = byId("reasoningEffort");
+  reasoningField.replaceChildren(...REASONING_EFFORTS.map((id) => new Option(id)));
   select.replaceChildren(...Object.entries(PROVIDERS).map(([id, item]) => new Option(item.label, id)));
   const render = () => {
     const active = provider();
@@ -375,6 +377,8 @@ function bindProvider() {
     keyField.value = setting(active.keySetting);
     modelField.value = setting(active.modelSetting) || active.defaultModel;
     byId("providerModels").replaceChildren(...(providerId() === "xai" ? XAI_MODELS : []).map((id) => new Option(id)));
+    reasoningField.value = providerReasoning();
+    reasoningField.closest("label").hidden = providerId() !== "openrouter";
     updateNotice();
   };
   select.onchange = () => {
@@ -386,6 +390,7 @@ function bindProvider() {
     updateNotice();
   };
   modelField.oninput = () => setting(provider().modelSetting, modelField.value);
+  reasoningField.onchange = () => setting("reasoningEffort", reasoningField.value);
   render();
 }
 
