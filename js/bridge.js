@@ -210,6 +210,15 @@ window.ecoBridge = {
     stateApi?.refreshAgent();
     return true;
   },
+  async saveUsage(raw) {
+    const record = parsed(raw);
+    if (!record || typeof record.id !== "string" || !record.id.startsWith("uso:")) throw new Error("Invalid usage");
+    await store("state", record);
+    return true;
+  },
+  async usageRecords() {
+    return JSON.stringify((await all("state")).filter(row => String(row.id || "").startsWith("uso:")));
+  },
   async saveTodos(raw, sessionId, jobId) {
     await stateApi?.setTodos(parsed(raw), sessionId, jobId);
     return true;

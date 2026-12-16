@@ -1,2 +1,2 @@
-APP_VERSION = "0.31.0"
+APP_VERSION = "0.32.0"
 from .agent import run_turn

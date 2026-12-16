@@ -15,6 +15,7 @@ const FILES = [
   "passive_skills.py",
   "tools_routines.py",
   "tools_magic.py",
+  "tools_usage.py",
   "agent.py"
 ];
 
